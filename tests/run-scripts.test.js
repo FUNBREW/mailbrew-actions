@@ -90,6 +90,15 @@ describe('assert-email の実行', () => {
             '--header', 'List-Unsubscribe: mailto:', '--has-attachment', 'false', '--attachment-filename', 'invoice.pdf']);
     });
 
+    test('時間切れの理由の手がかり（CLI の複数行のエラー）が、result と Job Summary に残る', () => {
+        const error = 'Error: Timeout waiting for email\n- First hint.\n- Second hint.';
+        writeFileSync(join(dir, 'mailbrew'), `#!/usr/bin/env bash\nprintf '%s\\n' '${error}' >&2\nexit 1\n`);
+
+        expect(() => runStep(step(), { MB_ADDRESS: 'a@acme.mailbrew.dev', MB_TIMEOUT: '1' })).toThrow();
+        expect(readFileSync(join(dir, 'out'), 'utf-8')).toMatch(/- Second hint\.\n[^]*passed=false/);
+        expect(readFileSync(join(dir, 'summary'), 'utf-8')).toContain(error);
+    });
+
     test('step の env が、入力を MB_* に割り当てている', () => {
         expect(step().env).toMatchObject({
             MB_ADDRESS: '${{ inputs.address }}', MB_TIMEOUT: '${{ inputs.timeout }}', MB_SUBJECT: '${{ inputs.subject }}',

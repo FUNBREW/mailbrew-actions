@@ -94,7 +94,7 @@ More inputs: `subject-matches`, `body-matches` (regex), `body-not-contains`, `ht
 | Output | Description |
 |--------|-------------|
 | `passed` | `true` or `false` |
-| `result` | Full assertion result text |
+| `result` | Full assertion result text. When no email arrives in time, the error and hints about the reason |
 
 ### Using outputs in subsequent steps
 
